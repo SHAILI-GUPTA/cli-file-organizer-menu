@@ -1,0 +1,95 @@
+import shutil
+from pathlib import Path
+
+CATEGORIES = {
+    "Images": [".jpg", ".jpeg", ".png", ".gif"],
+    "Videos": [".mp4", ".mkv", ".avi"],
+    "Documents": [".pdf", ".docx", ".txt", ".pptx", ".xlsx"],
+    "Audio": [".mp3", ".wav"],
+    "Archives": [".zip", ".rar", ".7z"]
+}
+
+
+
+def get_category(extension):
+    for category, extensions in CATEGORIES.items():
+        if extension in extensions:
+            return category
+    return "Others"
+
+def organize_folder(folder_path, mode):
+    folder = Path(folder_path)
+
+    
+    if not folder.exists():
+        print("\nFolder does not exist")
+        return
+
+    if not folder.is_dir():
+        print("\nGiven path is not a folder")
+        return
+
+    print(f"\nOrganizing folder: {folder}")
+    print(f" Mode selected: {mode}\n")
+
+    for item in folder.iterdir():
+
+                if item.is_dir():
+            continue
+
+        extension = item.suffix.lower()
+        category = get_category(extension)
+
+        category_folder = folder / category
+        category_folder.mkdir(exist_ok=True)
+
+        destination = category_folder / item.name
+
+        try:
+            if mode == "move":
+                shutil.move(item, destination)
+                print(f"Moved → {item.name} → {category}/")
+            else:
+                shutil.copy2(item, destination)
+                print(f"Copied → {item.name} → {category}/")
+
+        except PermissionError:
+            print(f" Permission denied: {item.name}")
+        except FileExistsError:
+            print(f" File already exists: {item.name}")
+        except Exception as e:
+            print(f" Error with {item.name}: {e}")
+
+    print("\nOrganization completed!")
+
+def show_menu():
+    print("\n===== FILE ORGANIZER MENU =====")
+    print("1. Organize files (MOVE)")
+    print("2. Organize files (COPY)")
+    print("3. Exit")
+
+
+
+def main():
+    while True:
+        show_menu()
+        choice = input("\nEnter your choice (1/2/3): ").strip()
+
+        if choice == "1":
+            path = input("Enter folder path: ").strip()
+            organize_folder(path, "move")
+
+        elif choice == "2":
+            path = input("Enter folder path: ").strip()
+            organize_folder(path, "copy")
+
+        elif choice == "3":
+            print("\n Exiting program.")
+            break
+
+        else:
+            print("\n Invalid choice. Please try again.")
+
+
+if __name__ == "__main__":
+    main()
